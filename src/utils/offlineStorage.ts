@@ -32,7 +32,7 @@ const TRANSIT_DATA_KEY = 'travelco_admin_transit_v1';
 const ADVISORIES_DATA_KEY = 'travelco_admin_advisories_v1';
 const EMERGENCY_CONTACTS_KEY = 'travelco_admin_emergency_v1';
 const HOSPITALS_DATA_KEY = 'travelco_admin_hospitals_v1';
-const ADMIN_AUTH_KEY = 'travelco_admin_session_v1';
+const ADMIN_AUTH_KEY = 'travelco_admin_token_v2';
 
 export interface OfflineMapPack {
   id: string;
@@ -227,7 +227,17 @@ export function saveUserOriginCity(cityId: string): void {
 export function loadDestinationsData(): TouristPlace[] {
   try {
     const raw = localStorage.getItem(DESTINATIONS_DATA_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      // Rewrite image paths saved before images moved from /src/assets/images to /images
+      const places: TouristPlace[] = JSON.parse(raw);
+      return places.map((place) => ({
+        ...place,
+        image: place.image?.replace(
+          /^\/src\/assets\/images\/(india_[a-z_]+)_\d+\.jpg$/,
+          '/images/$1.jpg'
+        ),
+      }));
+    }
   } catch (e) {
     // ignore
   }
@@ -332,18 +342,21 @@ export function saveHospitalsData(data: HospitalDirectoryEntry[]): void {
   }
 }
 
-export function loadAdminAuth(): boolean {
+// The admin session token is issued and verified by the server (see server.ts).
+// Holding a token here does not grant access by itself: the app checks it with
+// GET /api/admin/session before unlocking the admin panel.
+export function loadAdminToken(): string | null {
   try {
-    return localStorage.getItem(ADMIN_AUTH_KEY) === 'true';
+    return localStorage.getItem(ADMIN_AUTH_KEY);
   } catch (e) {
-    return false;
+    return null;
   }
 }
 
-export function saveAdminAuth(isAuth: boolean): void {
+export function saveAdminToken(token: string | null): void {
   try {
-    if (isAuth) {
-      localStorage.setItem(ADMIN_AUTH_KEY, 'true');
+    if (token) {
+      localStorage.setItem(ADMIN_AUTH_KEY, token);
     } else {
       localStorage.removeItem(ADMIN_AUTH_KEY);
     }

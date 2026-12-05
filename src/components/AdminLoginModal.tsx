@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Lock, Shield, Eye, EyeOff, X, KeyRound, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Lock, Shield, Eye, EyeOff, X, AlertCircle } from 'lucide-react';
 
 interface AdminLoginModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onLoginSuccess: () => void;
+  onLoginSuccess: (token: string) => void;
 }
 
 export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
@@ -20,35 +20,30 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setErrorMessage('');
 
-    setTimeout(() => {
-      // Valid credentials check
-      const trimmedEmail = email.trim().toLowerCase();
-      if (
-        (trimmedEmail === 'admin@travelco.in' || trimmedEmail === 'admin') &&
-        (password === 'TravelCo#Admin2026' || password === 'admin123')
-      ) {
-        setIsLoading(false);
-        onLoginSuccess();
-      } else {
-        setIsLoading(false);
-        setErrorMessage('Invalid credentials. Use demo: admin@travelco.in / TravelCo#Admin2026');
-      }
-    }, 450);
-  };
+    try {
+      const response = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), password }),
+      });
+      const data = await response.json().catch(() => ({}));
 
-  const handleQuickDemoLogin = () => {
-    setEmail('admin@travelco.in');
-    setPassword('TravelCo#Admin2026');
-    setIsLoading(true);
-    setTimeout(() => {
+      if (response.ok && typeof data.token === 'string') {
+        setPassword('');
+        onLoginSuccess(data.token);
+      } else {
+        setErrorMessage(data.error || 'Sign-in failed. Please try again.');
+      }
+    } catch {
+      setErrorMessage('Could not reach the server. Check your connection and try again.');
+    } finally {
       setIsLoading(false);
-      onLoginSuccess();
-    }, 350);
+    }
   };
 
   return (
@@ -86,27 +81,6 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
           </div>
         )}
 
-        {/* Quick Demo Credentials Info Box */}
-        <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200 dark:border-neutral-700 text-xs space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="font-semibold text-neutral-800 dark:text-neutral-200 flex items-center gap-1.5">
-              <KeyRound className="w-3.5 h-3.5 text-amber-500" />
-              <span>Standard Admin Credentials</span>
-            </span>
-            <button
-              type="button"
-              onClick={handleQuickDemoLogin}
-              className="text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline"
-            >
-              1-Click Instant Login
-            </button>
-          </div>
-          <div className="font-mono text-[11px] text-neutral-600 dark:text-neutral-400 space-y-0.5">
-            <div>Email: <strong className="text-neutral-900 dark:text-neutral-200">admin@travelco.in</strong></div>
-            <div>Pass: <strong className="text-neutral-900 dark:text-neutral-200">TravelCo#Admin2026</strong></div>
-          </div>
-        </div>
-
         {/* Login Form */}
         <form onSubmit={handleLoginSubmit} className="space-y-4 text-xs">
           <div>
@@ -114,11 +88,12 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
               Admin Email Address
             </label>
             <input
-              type="text"
+              type="email"
+              autoComplete="username"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@travelco.in"
+              placeholder="you@example.com"
               className="w-full px-3 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
             />
           </div>
@@ -130,6 +105,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
             <div className="relative">
               <input
                 type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

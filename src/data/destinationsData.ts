@@ -24,7 +24,7 @@ export const TOURIST_DESTINATIONS: TouristPlace[] = [
     region: 'North',
     category: 'Heritage',
     coordinates: { lat: 27.1751, lng: 78.0421 },
-    image: '/src/assets/images/india_monument_agra_1794221853157.jpg',
+    image: '/images/india_monument_agra.jpg',
     summary: 'Iconic 17th-century white marble mausoleum and UNESCO World Heritage wonder built by Shah Jahan.',
     description: 'A monument of immortal love along the Yamuna River. Its symmetrical ivory-white marble facade changes hue with the shifting sunlight from ethereal pink dawn to warm golden sunset.',
     timings: {
@@ -66,7 +66,7 @@ export const TOURIST_DESTINATIONS: TouristPlace[] = [
     region: 'South',
     category: 'Nature & Wildlife',
     coordinates: { lat: 9.4981, lng: 76.3388 },
-    image: '/src/assets/images/india_kerala_backwaters_1794221853354.jpg',
+    image: '/images/india_kerala_backwaters.jpg',
     summary: 'Serene labyrinth of emerald canals, lagoons, and traditional thatched Kettuvallam houseboats.',
     description: 'Known as the Venice of the East, Alleppey offers peaceful journeys through coconut-fringed palm canals, paddy fields cultivated below sea level, and tranquil fishing villages.',
     timings: {
@@ -106,7 +106,7 @@ export const TOURIST_DESTINATIONS: TouristPlace[] = [
     region: 'North',
     category: 'Spiritual',
     coordinates: { lat: 25.3109, lng: 83.0104 },
-    image: '/src/assets/images/india_varanasi_ghats_1794221854744.jpg',
+    image: '/images/india_varanasi_ghats.jpg',
     summary: 'One of the world’s oldest living cities, famous for stone bathing ghats and hypnotic evening rituals.',
     description: 'Over 84 stone ghats step down to the sacred Ganges River. From the mesmerizing chimes and conches of the Dashashwamedh Ganga Aarti to mystical dawn rowing boats, Varanasi is an indelible spiritual epic.',
     timings: {
@@ -146,7 +146,7 @@ export const TOURIST_DESTINATIONS: TouristPlace[] = [
     region: 'Himalayas',
     category: 'Adventure & Hills',
     coordinates: { lat: 33.7595, lng: 78.6674 },
-    image: '/src/assets/images/india_ladakh_himalayas_1794221853734.jpg',
+    image: '/images/india_ladakh_himalayas.jpg',
     summary: 'Endorheic salt lake at 4,225m altitude transitioning across shades of sapphire, teal, and navy.',
     description: 'Surrounded by barren Himalayan slopes, Pangong Lake spans 134 kilometers across India and Tibet. The route via Chang La pass (5,360m) offers extreme adventure and raw Himalayan splendor.',
     timings: {

@@ -46,10 +46,13 @@ TravelCo is fully decoupled and optimized for production deployment on any Linux
 # 1. Install dependencies
 npm install
 
-# 2. Run local development server (Port 3000)
+# 2. Configure admin credentials (optional, needed only for the Admin Portal)
+cp .env.example .env   # then set ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_SESSION_SECRET
+
+# 3. Run local development server with the API (Port 3000)
 npm run dev
 
-# 3. Compile and verify production build
+# 4. Compile and verify production build
 npm run build
 ```
 
@@ -69,8 +72,11 @@ cd /var/www
 git clone <your-repository-url> travelco
 cd travelco
 
-# Install dependencies
-npm install
+# Install exact dependency versions from the lockfile
+npm ci
+
+# Set admin credentials (see .env.example)
+cp .env.example .env && nano .env
 
 # Build static assets
 npm run build
@@ -79,7 +85,7 @@ npm run build
 #### Step 2: Start Background Service with PM2
 ```bash
 # Start production Express server
-pm2 start server.ts --name "travelco" --interpreter npx --interpreter-args "tsx"
+NODE_ENV=production pm2 start server.ts --name "travelco" --interpreter npx --interpreter-args "tsx"
 
 # Configure PM2 to restart on system reboot
 pm2 startup
@@ -137,6 +143,9 @@ docker run -d \
   --restart unless-stopped \
   -p 3000:3000 \
   -e NODE_ENV=production \
+  -e ADMIN_EMAIL=you@example.com \
+  -e ADMIN_PASSWORD='a-long-random-password' \
+  -e ADMIN_SESSION_SECRET="$(openssl rand -hex 32)" \
   travelco:latest
 ```
 
@@ -154,6 +163,8 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3000
+    env_file:
+      - .env   # ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_SESSION_SECRET
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
       interval: 30s
@@ -231,11 +242,11 @@ Expected Response:
 
 TravelCo includes a dedicated Master Admin Control Deck for managing live catalog data across all platform modules.
 
-### 5.1 Admin Credentials
-- **Access**: Click **Admin Portal** in the header or footer
-- **Email**: `admin@travelco.in`
-- **Password**: `TravelCo#Admin2026`
-- *Tip: The login modal includes a **1-Click Instant Login** button for frictionless demo testing.*
+### 5.1 Admin Access
+- **Access**: Click **Admin Portal** in the header or footer.
+- **Credentials**: Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the server environment (see `.env.example`). They are checked by the server at `POST /api/admin/login` and are never sent to the browser. If they are not set, admin login is disabled.
+- **Sessions**: A successful login returns a signed token that expires after 8 hours. Set `ADMIN_SESSION_SECRET` so sessions survive server restarts. Failed logins are limited to 10 per IP per 15 minutes (set `TRUST_PROXY=1` behind Nginx).
+- **Note**: Catalog edits made in the Admin Portal are still saved in that browser's `localStorage` only. Sharing edits across users needs a database (see the Migration Plan).
 
 ### 5.2 Module Management Capabilities
 - **Destinations Module**: Create, edit, and delete tourist spots, GPS coordinates, entry fees in ₹ INR, operating timings, and weather profiles.
