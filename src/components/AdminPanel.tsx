@@ -376,7 +376,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   region: 'North',
                   category: 'Heritage',
                   coordinates: { lat: 28.6139, lng: 77.209 },
-                  image: '/src/assets/images/india_monument_agra_1794221853157.jpg',
+                  image: '/images/india_monument_agra.jpg',
                   summary: '',
                   description: '',
                   timings: {

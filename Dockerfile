@@ -3,16 +3,14 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-# Copy dependency specifications
-COPY package.json package-lock.json* ./
-
-# Install all dependencies
-RUN npm install
+# Install exact dependency versions from the lockfile
+COPY package.json package-lock.json ./
+RUN npm ci
 
 # Copy source code and static assets
 COPY . .
 
-# Build production bundle
+# Build production bundle (public/ is copied into dist/ by Vite)
 RUN npm run build
 
 # Production Runner Image
@@ -23,13 +21,12 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 
-# Install tsx globally or production dependencies
-COPY package.json ./
-RUN npm install --omit=dev && npm install tsx
+# Install runtime dependencies only (tsx runs server.ts)
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
 
 # Copy built frontend assets and server file
 COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/src/assets ./src/assets
 COPY --from=builder /app/server.ts ./server.ts
 
 EXPOSE 3000

@@ -44,7 +44,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
     {
       title: 'The Eternal Symmetry of Agra',
       subtitle: 'Ivory marble reflecting the first golden light of dawn across the Yamuna River.',
-      image: '/src/assets/images/india_monument_agra_1794221853157.jpg',
+      image: '/images/india_monument_agra.jpg',
       region: 'North India',
       placeId: 'taj-mahal',
       timing: 'Sunrise 06:00 AM · Friday Closed',
@@ -52,7 +52,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
     {
       title: 'Serene Emerald Canals of Alleppey',
       subtitle: 'Thatched Kettuvallam houseboats gliding through palm-fringed backwater lagoons.',
-      image: '/src/assets/images/india_kerala_backwaters_1794221853354.jpg',
+      image: '/images/india_kerala_backwaters.jpg',
       region: 'South India',
       placeId: 'kerala-backwaters',
       timing: 'Morning 08:30 AM · Banana Leaf Sadya',
@@ -60,7 +60,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
     {
       title: 'Varanasi Twilight Ghats & River Aarti',
       subtitle: 'Ancient stone steps, brass lamps, and conch chimes echoing over the sacred Ganges.',
-      image: '/src/assets/images/india_varanasi_ghats_1794221854744.jpg',
+      image: '/images/india_varanasi_ghats.jpg',
       region: 'East & Ganges',
       placeId: 'varanasi-ghats',
       timing: 'Sunset 06:30 PM · Dashashwamedh Aarti',
@@ -68,7 +68,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
     {
       title: 'Pangong Lake & The High Himalayas',
       subtitle: 'Glacial turquoise waters at 4,225m altitude cradled by rugged mountain peaks.',
-      image: '/src/assets/images/india_ladakh_himalayas_1794221853734.jpg',
+      image: '/images/india_ladakh_himalayas.jpg',
       region: 'Himalayas',
       placeId: 'pangong-ladakh',
       timing: '10:00 AM · Inner Line Permit Required',

@@ -50,8 +50,8 @@ import {
   saveEmergencyContactsData,
   loadHospitalsData,
   saveHospitalsData,
-  loadAdminAuth,
-  saveAdminAuth,
+  loadAdminToken,
+  saveAdminToken,
   resetAllDataToDefaults,
 } from './utils/offlineStorage';
 import { WifiOff, Sparkles } from 'lucide-react';
@@ -63,7 +63,8 @@ export default function App() {
   const [locationToast, setLocationToast] = useState<string>('');
 
   // Admin authentication state
-  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState<boolean>(() => loadAdminAuth());
+  // Starts locked; a saved token only unlocks the panel after the server confirms it.
+  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState<boolean>(false);
   const [showAdminLoginModal, setShowAdminLoginModal] = useState<boolean>(false);
 
   // Core application data states loaded from local storage for offline resilience & admin mutations
@@ -99,6 +100,28 @@ export default function App() {
       root.classList.remove('dark');
     }
   }, [isDarkMode]);
+
+  // Re-validate a saved admin token with the server on load
+  useEffect(() => {
+    const token = loadAdminToken();
+    if (!token) return;
+    let cancelled = false;
+    fetch('/api/admin/session', { headers: { Authorization: `Bearer ${token}` } })
+      .then((response) => {
+        if (cancelled) return;
+        if (response.ok) {
+          setIsAdminLoggedIn(true);
+        } else {
+          saveAdminToken(null);
+        }
+      })
+      .catch(() => {
+        // Server unreachable (e.g. offline): stay locked but keep the token for later
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Persist state updates to offline localStorage
   useEffect(() => {
@@ -257,9 +280,9 @@ export default function App() {
   };
 
   // Admin authentication handlers
-  const handleAdminLoginSuccess = () => {
+  const handleAdminLoginSuccess = (token: string) => {
     setIsAdminLoggedIn(true);
-    saveAdminAuth(true);
+    saveAdminToken(token);
     setShowAdminLoginModal(false);
     setActiveTab('admin');
     setLocationToast('Administrator session activated. Data Update Deck unlocked.');
@@ -268,7 +291,7 @@ export default function App() {
 
   const handleAdminLogout = () => {
     setIsAdminLoggedIn(false);
-    saveAdminAuth(false);
+    saveAdminToken(null);
     setActiveTab('landing');
     setLocationToast('Signed out of Admin Deck.');
     setTimeout(() => setLocationToast(''), 3000);
@@ -405,7 +428,7 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'admin' && (
+        {activeTab === 'admin' && isAdminLoggedIn && (
           <AdminPanel
             destinations={destinations}
             onUpdateDestinations={setDestinations}
